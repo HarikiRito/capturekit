@@ -8,7 +8,7 @@ import (
 
 var labelPositions = []string{"auto", "above", "below", "inside-top", "inside-bottom", "left", "right"}
 
-// filter builds the ffmpeg -vf chain: a drawbox and optional drawtext per box.
+// filter builds the ffmpeg -vf chain: an optional top crop, then a drawbox and optional drawtext per box.
 func filter(j job, imgW, imgH int, font string) string {
 	var parts []string
 	fs := max(imgW/53, 24)
@@ -16,12 +16,17 @@ func filter(j job, imgW, imgH int, font string) string {
 	if th == 0 {
 		th = defaultThickness
 	}
+	if j.CropTop > 0 {
+		parts = append(parts, fmt.Sprintf("crop=iw:ih-%d:0:%d:exact=1", j.CropTop, j.CropTop))
+		imgH -= j.CropTop
+	}
 	for _, b := range j.specs() {
 		col := colorArg(b.Color)
 		if b.Box == nil {
 			parts = append(parts, drawtext(b.Label, font, col, fs, clampX("0", fs), fs))
 			continue
 		}
+		b.Box = []int{b.Box[0], b.Box[1] - j.CropTop, b.Box[2], b.Box[3]}
 		parts = append(parts, fmt.Sprintf("drawbox=x=%d:y=%d:w=%d:h=%d:color=%s:t=%d", b.Box[0], b.Box[1], b.Box[2], b.Box[3], col, th))
 		if b.Label != "" {
 			x, y := labelPlace(b.LabelPos, b.Box, th, imgW, imgH, fs)

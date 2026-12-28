@@ -219,3 +219,39 @@ func TestRunDrawsMultipleColoredBoxes(t *testing.T) {
 		t.Errorf("background touched: %v", got)
 	}
 }
+
+func TestCropTop(t *testing.T) {
+	if _, err := exec.LookPath("ffmpeg"); err != nil {
+		t.Skip("ffmpeg missing")
+	}
+	if _, err := os.Stat(defaultFont); err != nil {
+		t.Skip("font missing")
+	}
+	dir := t.TempDir()
+	in, out := filepath.Join(dir, "in.png"), filepath.Join(dir, "out.png")
+	writePNG(t, in, 640, 480)
+	run := func(args ...string) (int, string) {
+		var so, se bytes.Buffer
+		return Run(append([]string{"--in", in, "--out", out}, args...), &so, &se), se.String()
+	}
+	for _, box := range []string{"", "100,200,200,100"} {
+		if code, e := run("--crop-top", "95", "--box", box); code != 0 {
+			t.Fatalf("box %q: code %d: %s", box, code, e)
+		}
+		if w, h, err := imageSize(out); err != nil || w != 640 || h != 385 {
+			t.Fatalf("box %q: size %dx%d err %v", box, w, h, err)
+		}
+	}
+	red, grey := color.RGBA{255, 0, 0, 255}, color.RGBA{200, 200, 200, 255}
+	if got := pixel(t, out, 150, 105); got != red {
+		t.Errorf("box top edge not shifted: %v", got)
+	}
+	if got := pixel(t, out, 150, 104); got != grey {
+		t.Errorf("above box: %v", got)
+	}
+	for _, args := range [][]string{{"--crop-top", "480"}, {"--crop-top", "-1"}, {"--crop-top", "95", "--box", "10,50,100,100"}} {
+		if code, _ := run(args...); code != 1 {
+			t.Errorf("%v accepted", args)
+		}
+	}
+}
