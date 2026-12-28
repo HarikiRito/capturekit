@@ -7,7 +7,7 @@ func Instructions() string {
 commands
   capture annotate check
       verify ffmpeg and the font exist
-  capture annotate --in IN.png --box x,y,w,h --label "text" --out OUT.png [--label-pos POS] [--thickness N] [--color C] [--font TTF]
+  capture annotate --in IN.png --box x,y,w,h --label "text" --out OUT.png [--label-pos POS] [--thickness N] [--color C] [--crop-top N] [--font TTF]
       annotate one image. --box and --label are optional:
       box+label = box with label above (below if box is near the top)
       box only (empty label) = box only; no box and no label = plain copy
@@ -21,6 +21,8 @@ label placement (--label-pos / "labelPos"), use it when the default label would 
   left, right: beside the box, top-aligned
   labels are always clamped to stay inside the image.
 --thickness N / "thickness": box line width in px, default 8.
+--crop-top N / "cropTop": cut N px off the top (e.g. the status bar), default 0. Box coordinates stay
+  those of the uncropped input image; a box must start below the cut.
 --color C / "color": named ffmpeg color (red, blue, green, yellow, orange, magenta, cyan,
   purple, pink, black, white, lime, navy, teal) or #rrggbb, default red. The label background
   uses the same color; use different colors to tell several boxes apart.

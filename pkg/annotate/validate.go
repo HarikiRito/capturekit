@@ -100,6 +100,9 @@ func validate(j job) []string {
 	if j.Thickness < 0 || j.Thickness > maxThickness {
 		errs = append(errs, fmt.Sprintf("thickness must be 1-%d", maxThickness))
 	}
+	if j.CropTop < 0 || j.CropTop >= h {
+		errs = append(errs, fmt.Sprintf("cropTop must be 0-%d", h-1))
+	}
 	if len(j.Boxes) > 0 && (j.Box != nil || j.Label != "") {
 		errs = append(errs, "boxes excludes box/label; put them inside boxes")
 	}
@@ -111,6 +114,9 @@ func validate(j job) []string {
 		}
 		for _, e := range validateSpec(b, w, h) {
 			errs = append(errs, prefix+e)
+		}
+		if len(b.Box) == 4 && b.Box[1] >= 0 && b.Box[1] < j.CropTop {
+			errs = append(errs, fmt.Sprintf("%sbox y %d is inside the cropped top %dpx", prefix, b.Box[1], j.CropTop))
 		}
 	}
 	return errs

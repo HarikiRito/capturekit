@@ -33,6 +33,7 @@ type job struct {
 	Image     string    `json:"image"`
 	Out       string    `json:"out"`
 	Thickness int       `json:"thickness"`
+	CropTop   int       `json:"cropTop"` // pixels cut off the top; boxes stay in input image coordinates
 	Boxes     []boxSpec `json:"boxes"`
 }
 
@@ -73,6 +74,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	baseDir := fs.String("base-dir", "", "base dir for manifest paths (default: manifest dir)")
 	labelPos := fs.String("label-pos", "", "label placement: "+strings.Join(labelPositions, "|")+" (default auto)")
 	thickness := fs.Int("thickness", defaultThickness, "box line thickness in pixels")
+	cropTop := fs.Int("crop-top", 0, "pixels to cut off the top, e.g. the status bar")
 	color := fs.String("color", "", "box and label color: ffmpeg name or #rrggbb (default red)")
 	font := fs.String("font", defaultFont, "ttf font file")
 	if err := fs.Parse(args); err != nil {
@@ -99,7 +101,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 			fmt.Fprintln(stderr, "error: need --in and --out, or --manifest")
 			return 2
 		}
-		j := job{Image: *in, Out: *out, Thickness: *thickness}
+		j := job{Image: *in, Out: *out, Thickness: *thickness, CropTop: *cropTop}
 		j.Label, j.LabelPos, j.Color = *label, *labelPos, *color
 		if *box != "" {
 			var err error
@@ -171,7 +173,7 @@ func render(j job, font string) error {
 	if err := os.MkdirAll(filepath.Dir(j.Out), 0o755); err != nil {
 		return err
 	}
-	if len(j.specs()) == 0 {
+	if len(j.specs()) == 0 && j.CropTop == 0 {
 		return copyFile(j.Image, j.Out)
 	}
 	w, h, err := imageSize(j.Image)
