@@ -238,6 +238,12 @@ func (p *IOS) Grant(bundleID string, services []string) error {
 
 func (p *IOS) Shell(string) (string, error) { return "", errors.New("shell is unsupported on iOS") }
 
+func (p *IOS) CleanScreen(CleanScreenOpts) error {
+	return errors.New("clean-screen is unsupported on iOS")
+}
+
+func (p *IOS) ResetScreen() error { return p.CleanScreen(CleanScreenOpts{}) }
+
 func (p *IOS) Driver(name string) (Driver, error) {
 	switch name {
 	case "", "auto":

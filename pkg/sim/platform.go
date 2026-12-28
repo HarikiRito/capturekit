@@ -50,5 +50,7 @@ type Platform interface {
 	Clear(pkg string) error
 	Grant(pkg string, perms []string) error
 	Shell(cmd string) (string, error)
+	CleanScreen(CleanScreenOpts) error
+	ResetScreen() error
 	Driver(name string) (Driver, error)
 }

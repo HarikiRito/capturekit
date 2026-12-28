@@ -22,6 +22,11 @@ App
   stop <pkg> | clear <pkg>           force-stop | wipe app data
   grant <pkg> <perm>...              pm grant
   shell -- <cmd>                     raw device shell
+  clean-screen [--size WxH] [--density N] [--theme dark|light] [--clock hhmm]
+                                     tidy status bar for screenshots: fixed clock (default 1000), full battery and
+                                     wifi, no notification icons; plus the given size/density/theme. The first run
+                                     saves the original values on the device
+  clean-screen --reset               restore those values; run it when done
 
 iOS (--platform ios; needs Xcode, simulators only for the commands below)
   check                              xcrun/simctl (required), axe + phone-harness (optional)
@@ -32,7 +37,7 @@ iOS (--platform ios; needs Xcode, simulators only for the commands below)
   stop <bundle id>                   simctl terminate
   clear <bundle id>                  simctl uninstall (no per-app data wipe exists): install again after
   grant <bundle id> <service>...     simctl privacy grant (photos, location, microphone, ...; see simctl privacy)
-  shell, back                        unsupported
+  shell, back, clean-screen          unsupported
   Simulator UI/input run through AXe (brew install cameroncooke/axe/axe): ui = axe describe-ui (AXLabel -> desc,
   AXValue -> text; clickable = button/field/switch/cell types; nodes with an empty frame are hidden; Flutter
   text fields report no value), tap/swipe use points (screen-size reports points, screenshots are pixels),
