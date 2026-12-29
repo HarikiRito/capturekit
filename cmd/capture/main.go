@@ -1,4 +1,4 @@
-// Command capture bundles the sim, browser and annotate tools.
+// Command capture bundles the sim, browser, annotate and run tools.
 package main
 
 import (
@@ -9,6 +9,7 @@ import (
 	"github.com/HarikiRito/capturekit/pkg/annotate"
 	"github.com/HarikiRito/capturekit/pkg/browser"
 	"github.com/HarikiRito/capturekit/pkg/guide"
+	capturerun "github.com/HarikiRito/capturekit/pkg/run"
 	"github.com/HarikiRito/capturekit/pkg/sim"
 )
 
@@ -21,6 +22,7 @@ var pkgs = map[string]pkg{
 	"sim":      {sim.Run, sim.Instructions},
 	"browser":  {browser.Run, browser.Instructions},
 	"annotate": {annotate.Run, annotate.Instructions},
+	"run":      {capturerun.New(sim.Run, annotate.Run), capturerun.Instructions},
 }
 
 const usage = `usage: capture <command> [args]
@@ -35,6 +37,7 @@ packages:
   sim       drive a simulator/emulator and take screenshots
   browser   drive a browser and take screenshots
   annotate  draw red box + label on screenshots
+  run       replay a recipe: all steps of an article in one command
 
 run "capture <package> instructions" for the full command reference
 `
