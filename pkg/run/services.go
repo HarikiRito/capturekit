@@ -44,6 +44,12 @@ func startService(ctx context.Context, s Service, dir, logDir string) (*service,
 		_ = cmd.Wait() // the exit itself is what matters; output is in the log
 		close(svc.done)
 	}()
+	// Cancelling must reach the service at once: a hanging device command could hold up the normal stop.
+	context.AfterFunc(ctx, func() {
+		if svc.alive() == nil {
+			signalGroup(cmd, false)
+		}
+	})
 	deadline := time.Now().Add(readyTimeout)
 	for !answers(ctx, s.Ready) {
 		err := svc.alive()

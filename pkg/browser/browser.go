@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"strings"
+	"time"
 )
 
 const (
@@ -34,7 +35,11 @@ func (osExec) Run(env []string, name string, args []string, stdout, stderr io.Wr
 	cmd.Env = append(os.Environ(), env...)
 	cmd.Stdin = os.Stdin
 	cmd.Stdout, cmd.Stderr = stdout, stderr
+	cmd.WaitDelay = time.Second // the background daemon may keep the output open after the command has ended
 	err := cmd.Run()
+	if errors.Is(err, exec.ErrWaitDelay) {
+		return 0, nil
+	}
 	var exitErr *exec.ExitError
 	if errors.As(err, &exitErr) {
 		return exitErr.ExitCode(), nil

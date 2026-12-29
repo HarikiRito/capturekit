@@ -13,12 +13,25 @@ import (
 )
 
 const (
-	defaultFont  = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 	maxLabelLen  = 200
 	maxThickness = 100
 )
 
 const defaultThickness = 8
+
+var defaultFont = findFont()
+
+// findFont is the first known bold font on this machine.
+func findFont() string {
+	fonts := []string{"/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+		"/System/Library/Fonts/Supplemental/Arial Bold.ttf", `C:\Windows\Fonts\arialbd.ttf`}
+	for _, f := range fonts {
+		if _, err := os.Stat(f); err == nil {
+			return f
+		}
+	}
+	return fonts[0]
+}
 
 type boxSpec struct {
 	Box      []int  `json:"box"`

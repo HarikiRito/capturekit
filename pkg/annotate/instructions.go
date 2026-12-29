@@ -20,6 +20,7 @@ label placement (--label-pos / "labelPos"), use it when the default label would 
   inside-top, inside-bottom: inside the box at its left corner
   left, right: beside the box, top-aligned
   labels are always clamped to stay inside the image.
+--font TTF: label font, default DejaVu Sans Bold or Arial Bold, whichever exists on this machine.
 --thickness N / "thickness": box line width in px, default 8.
 --crop-top N / "cropTop": cut N px off the top (e.g. the status bar), default 0. Box coordinates stay
   those of the uncropped input image; a box must start below the cut.
