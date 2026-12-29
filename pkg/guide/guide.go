@@ -14,7 +14,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	}
 	switch args[0] {
 	case "setup":
-		fmt.Fprint(stdout, setup)
+		fmt.Fprint(stdout, Setup())
 	case "agent-guide":
 		fmt.Fprint(stdout, Instructions())
 	default:
@@ -26,6 +26,9 @@ func Run(args []string, stdout, stderr io.Writer) int {
 
 // Instructions returns the overview for coding agents.
 func Instructions() string { return agentGuide }
+
+// Setup returns how to install missing dependencies.
+func Setup() string { return setup }
 
 const agentGuide = `capture - screenshot toolkit for coding agents
 
@@ -41,11 +44,18 @@ Standard flow
   3. capture annotate ...           box + label the screenshots
   To repeat an article later, write a recipe: capture run <recipe.json> --out <folder> does 2 and 3 for all steps.
 
+As an MCP server
+  capture mcp    offers all of this as tools: guide, sim, browser, annotate, run_start, run_status, run_stop.
+  Add it to an agent as command "capture", args ["mcp"], e.g. claude mcp add capturekit -- capture mcp
+  "capture sim tap 10 20" is then the sim tool with args ["tap","10","20"]; "capture run" is run_start + run_status,
+  and "capture <pkg> instructions" is the guide tool with that topic.
+  Relative paths start at the folder the server was started in; prefer absolute ones.
+
 iOS simulator (sim --platform ios; macOS + Xcode)
   capture sim --platform ios check              then: brew install cameroncooke/axe/axe
   capture sim --platform ios connect --serial <udid>   (udids: devices) or: boot --create
   install <App.app>, launch <bundle id>, then ui / tap / type / swipe / screenshot, stop, clear
-  tap/swipe use points; screenshot is 2x pixels, never reuse its coordinates.
+  tap/swipe use points; screenshot is 2x or 3x pixels (compare with screen-size), never reuse its coordinates.
   When two nodes share a label (title + button) or a field value is not shown, tap coordinates from ui.
 
 Rules
@@ -70,10 +80,10 @@ Agent rules
 annotate  [required for annotate]
   purpose: ffmpeg draws boxes/labels; a TTF font renders label text.
   detect:  capture annotate check
-  font:    default /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf, or pass --font <ttf>
+  font:    DejaVu Sans Bold or Arial Bold, found by itself in the usual place; or pass --font <ttf>
   install: Linux   apt install ffmpeg fonts-dejavu-core
-           macOS   brew install ffmpeg; no DejaVu by default: pass --font <ttf> (or brew install --cask font-dejavu and use that path)
-           Windows install ffmpeg and use --font C:\Windows\Fonts\arialbd.ttf
+           macOS   brew install ffmpeg
+           Windows install ffmpeg
   verify:  capture annotate check
 
 sim: adb  [required for sim]
@@ -123,6 +133,12 @@ browser: agent-browser + node  [required for browser]
            "capture browser install" without --yes only prints the steps.
            override binary: AGENT_BROWSER_BIN
   verify:  capture browser check
+
+mcp  [only when capture runs as an MCP server]
+  symptom: a tool that is installed shows up as missing. Apps started from the macOS Dock do not have Homebrew on PATH.
+  fix:     set PATH in the server's entry, e.g.
+           claude mcp add capturekit -e PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin -- capture mcp
+  recipes: ${NAME} values also come from the server's environment; set them in the same entry, then restart the server.
 
 Order to run
   1. capture annotate check
