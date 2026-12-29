@@ -33,11 +33,13 @@ Packages (independent, use only what you need)
   sim       drive an Android emulator/device or iOS simulator (--platform ios): install an app, tap, type, screenshot
   browser   drive a web page via agent-browser: navigate, click, screenshot
   annotate  draw colored boxes + labels on screenshots (ffmpeg)
+  run       replay a recipe: every step of an article, driven and annotated in one command
 
 Standard flow
   1. capture setup                  install missing dependencies (text instructions for you)
   2. capture sim ... | capture browser ...   take raw screenshots
   3. capture annotate ...           box + label the screenshots
+  To repeat an article later, write a recipe: capture run <recipe.json> --out <folder> does 2 and 3 for all steps.
 
 iOS simulator (sim --platform ios; macOS + Xcode)
   capture sim --platform ios check              then: brew install cameroncooke/axe/axe
@@ -49,7 +51,8 @@ iOS simulator (sim --platform ios; macOS + Xcode)
 Rules
   - run "capture <pkg> instructions" before using a package: full commands, flags, schemas.
   - run "capture <pkg> check" to see whether its dependencies are present.
-  - packages do not depend on each other; sim and browser only produce PNGs, annotate only consumes them.
+  - packages do not import each other; sim and browser only produce PNGs, annotate only consumes them,
+    run calls sim and annotate.
 
 Exit codes
   0 ok, 1 failure (stderr or JSON says why), 2 usage error (unknown command, bad flags).
