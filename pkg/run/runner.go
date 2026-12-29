@@ -28,7 +28,7 @@ type Tool func(args []string, stdout, stderr io.Writer) int
 type Options struct {
 	Out      string // new or empty folder
 	Only     string // save only this step's image; earlier steps still run
-	Font     string
+	Font     string // empty: the default of annotate
 	Progress func(string)
 }
 
@@ -80,7 +80,7 @@ func New(sim, annotate Tool) func(args []string, stdout, stderr io.Writer) int {
 		o := Options{Progress: func(s string) { fmt.Fprintln(stderr, s) }}
 		fs.StringVar(&o.Out, "out", "", "new or empty output folder (required unless --dry-run)")
 		fs.StringVar(&o.Only, "only", "", "save only this step's image, then stop; earlier steps still run")
-		fs.StringVar(&o.Font, "font", defaultFont(), "ttf font file for labels")
+		fs.StringVar(&o.Font, "font", "", "ttf font file for labels (default: see capture annotate check)")
 		dry := fs.Bool("dry-run", false, "check the recipe and stop")
 		asJSON := fs.Bool("json", false, "print result.json to stdout")
 		path := ""
@@ -139,8 +139,13 @@ func Execute(ctx context.Context, r *Recipe, sim, annotate Tool, o Options) (*Re
 	if o.Only != "" && !slices.ContainsFunc(r.Steps, func(s Step) bool { return s.ID == o.Only && s.Shot != nil }) {
 		return nil, fmt.Errorf("no step %q with a shot", o.Only)
 	}
-	if _, err := os.Stat(o.Font); err != nil {
-		return nil, fmt.Errorf("font: %w (pass --font)", err)
+	// Checked before the replay, not at its first image.
+	if o.Font == "" {
+		if _, err := output(annotate, "check"); err != nil {
+			return nil, fmt.Errorf("annotate: %w", err)
+		}
+	} else if _, err := os.Stat(o.Font); err != nil {
+		return nil, fmt.Errorf("font: %w", err)
 	}
 	if _, err := exec.LookPath("ffmpeg"); err != nil {
 		return nil, err
@@ -436,7 +441,11 @@ func (x *runner) shoot(ctx context.Context, s Step) error {
 	if err := os.WriteFile(manifest, b, 0o644); err != nil {
 		return err
 	}
-	_, err = output(x.annotate, "--manifest", manifest, "--font", x.o.Font)
+	args := []string{"--manifest", manifest}
+	if x.o.Font != "" {
+		args = append(args, "--font", x.o.Font)
+	}
+	_, err = output(x.annotate, args...)
 	return err
 }
 
@@ -551,18 +560,6 @@ func output(t Tool, args ...string) ([]byte, error) {
 		return nil, errors.New(strings.TrimSpace(errb.String()))
 	}
 	return out.Bytes(), nil
-}
-
-// defaultFont is the first known bold font on this machine.
-func defaultFont() string {
-	fonts := []string{"/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-		"/System/Library/Fonts/Supplemental/Arial Bold.ttf", `C:\Windows\Fonts\arialbd.ttf`}
-	for _, f := range fonts {
-		if _, err := os.Stat(f); err == nil {
-			return f
-		}
-	}
-	return fonts[0]
 }
 
 func version() string {
